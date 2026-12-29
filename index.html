@@ -1,133 +1,294 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Polizei Trope Hamburg | Verwaltung</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#0b1421;
- color:#f1f5f9;
-}
-header{
- background:#14263b;
- padding:22px;
- border-bottom:2px solid #c5a45b;
-}
-.brand{font-size:21px;font-weight:bold}
-.sub{color:#aab8c8;font-size:12px;margin-top:6px}
-main{max-width:950px;margin:35px auto;padding:18px}
-h1{font-size:27px}
-.muted{color:#9eafc2;line-height:1.6}
-.panel{
- background:#17283d;
- border:1px solid #30445c;
- border-radius:13px;
- padding:20px;
- margin-top:20px;
-}
-input{
- width:100%;
- padding:14px;
- margin:8px 0 15px;
- border-radius:8px;
- border:1px solid #42556b;
- background:#0d1928;
- color:white;
- font-size:16px;
-}
-button{
- background:#c5a45b;
- color:#101927;
- border:0;
- border-radius:8px;
- padding:13px 20px;
- font-weight:bold;
- font-size:15px;
-}
-.stats{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
- margin-top:20px;
-}
-.stat{
- background:#20354d;
- border-radius:10px;
- padding:18px;
-}
-.number{font-size:27px;font-weight:bold}
-.small{font-size:12px;color:#aab8c8;margin-top:5px}
-footer{
- text-align:center;
- color:#71849a;
- font-size:12px;
- padding:30px;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polizei Trope Hamburg | PD-Zentrale</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1424;
+      color: #f4f6fa;
+    }
+    header {
+      padding: 25px 18px;
+      text-align: center;
+      background: #111f34;
+      border-bottom: 2px solid #c9a44c;
+    }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { color: #c9a44c; font-size: 12px; letter-spacing: 2px; }
+    main { max-width: 900px; margin: auto; padding: 20px; }
+    .card {
+      background: #14243b;
+      border: 1px solid #293d59;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 { margin-top: 0; color: #e4c36e; }
+    input, button, select {
+      width: 100%;
+      padding: 13px;
+      margin: 7px 0;
+      border-radius: 7px;
+      border: 1px solid #40536d;
+      font-size: 15px;
+    }
+    input, select { background: #0b1729; color: white; }
+    button {
+      background: #c9a44c;
+      color: #111827;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #344963; color: white; }
+    button.danger { background: #9c3434; color: white; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+    .stat {
+      background: #0b1729;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 25px; color: #e4c36e; }
+    .hidden { display: none; }
+    .muted { color: #aab8ca; font-size: 13px; }
+    .person {
+      padding: 13px;
+      border-bottom: 1px solid #344963;
+    }
+    .person:last-child { border-bottom: 0; }
+    .person strong { color: #e4c36e; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media(max-width: 550px) { .row { grid-template-columns: 1fr; } }
+    #message { margin-top: 10px; color: #e4c36e; }
+  </style>
 </head>
 <body>
-
 <header>
- <div class="brand">🛡️ POLIZEI TROPE HAMBURG</div>
- <div class="sub">GERMAN RP 2 · ZENTRALE PERSONALVERWALTUNG</div>
+  <h1>🛡️ POLIZEI TROPE HAMBURG</h1>
+  <p>GERMAN RP 2 · PERSONALVERWALTUNG</p>
 </header>
 
 <main>
- <h1>Willkommen bei der PD-Verwaltung</h1>
- <p class="muted">
-  Das zentrale Verwaltungssystem der Polizei Trope Hamburg.
-  Personal, Dienstnummern und interne Verwaltungsdaten
-  an einem Ort.
- </p>
+  <section class="card" id="login">
+    <h2>PD-Anmeldung</h2>
+    <p class="muted">Melde dich mit deinem persönlichen Zugang an.</p>
+    <input id="email" type="email" placeholder="E-Mail-Adresse">
+    <input id="password" type="password" placeholder="Passwort">
+    <button id="loginButton">Anmelden</button>
+    <p id="message"></p>
+  </section>
 
- <div class="panel">
-  <h2>🔐 Mitarbeiter-Anmeldung</h2>
-  <p class="muted">
-   Der persönliche Zugang für die autorisierte Polizeiführung
-   und interne Mitarbeiter.
-  </p>
-  <label>Benutzername</label>
-  <input type="text" placeholder="Dein Benutzername" disabled>
-  <label>Passwort</label>
-  <input type="password" placeholder="Dein Passwort" disabled>
-  <button disabled>Anmeldung wird eingerichtet</button>
-  <p class="small">
-   Die sichere Anmeldung wird im nächsten Entwicklungsschritt
-   mit Supabase verbunden.
-  </p>
- </div>
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>Willkommen in der PD-Zentrale</h2>
+      <p id="welcome" class="muted"></p>
+      <button class="secondary" id="logoutButton">Abmelden</button>
+    </div>
 
- <div class="panel">
-  <h2>Verwaltungssystem</h2>
-  <div class="stats">
-   <div class="stat">
-    <div class="number">80</div>
-    <div class="small">Polizeidienstnummern geplant</div>
-   </div>
-   <div class="stat">
-    <div class="number">5</div>
-    <div class="small">Autorisierte Benutzer geplant</div>
-   </div>
-   <div class="stat">
-    <div class="number">PD</div>
-    <div class="small">Personalverwaltung</div>
-   </div>
-   <div class="stat">
-    <div class="number">24/7</div>
-    <div class="small">Online erreichbar</div>
-   </div>
-  </div>
- </div>
+    <div class="card">
+      <h2>Übersicht</h2>
+      <div class="stats">
+        <div class="stat"><strong id="total">0</strong>Dienstnummern</div>
+        <div class="stat"><strong id="active">0</strong>Besetzt</div>
+        <div class="stat"><strong id="free">0</strong>Frei</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dienstnummern verwalten</h2>
+      <input id="search" placeholder="Suche nach Nummer oder Roblox-Name">
+      <div id="personnel"></div>
+    </div>
+
+    <div class="card">
+      <h2>Dienstnummer bearbeiten</h2>
+      <input id="serviceNumber" placeholder="Dienstnummer, z. B. 11-01">
+      <input id="rank" placeholder="Dienstgrad / Position">
+      <input id="roblox" placeholder="Roblox-Benutzername">
+      <select id="status">
+        <option value="frei">Frei</option>
+        <option value="aktiv">Aktiv</option>
+      </select>
+      <button id="saveButton">Speichern</button>
+      <p id="editMessage" class="muted"></p>
+    </div>
+  </section>
 </main>
 
-<footer>
- Polizei Trope Hamburg · German RP 2<br>
- Internes Verwaltungssystem
-</footer>
+<script>
+const SUPABASE_URL = "https://jmqtbwvmtxofhjgrxntp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_m5vcrUYVqZA7UkcJCvCH8w_7W8HS739";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let currentUser = null;
+let people = [];
+
+const $ = id => document.getElementById(id);
+
+$("loginButton").addEventListener("click", login);
+$("logoutButton").addEventListener("click", logout);
+$("saveButton").addEventListener("click", savePerson);
+$("search").addEventListener("input", renderPeople);
+
+async function login() {
+  $("message").textContent = "Anmeldung wird geprüft...";
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) {
+    $("message").textContent = "Anmeldung fehlgeschlagen: " + error.message;
+    return;
+  }
+
+  currentUser = data.user;
+  await showDashboard();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  $("dashboard").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+async function showDashboard() {
+  const { data: access, error } = await db
+    .from("pd_access")
+    .select("display_name, access_level, enabled")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error || !access || !access.enabled) {
+    $("message").textContent = "Kein freigeschalteter PD-Zugang.";
+    await db.auth.signOut();
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("welcome").textContent = access.display_name + " · " + access.access_level;
+  await loadPeople();
+}
+
+async function loadPeople() {
+  const { data, error } = await db
+    .from("pd_personnel")
+    .select("*")
+    .order("service_number");
+
+  if (error) {
+    $("editMessage").textContent = "Fehler beim Laden: " + error.message;
+    return;
+  }
+
+  people = data || [];
+  renderPeople();
+}
+
+function renderPeople() {
+  const search = $("search").value.toLowerCase();
+  const filtered = people.filter(p =>
+    String(p.service_number).toLowerCase().includes(search) ||
+    String(p.roblox_username || "").toLowerCase().includes(search) ||
+    String(p.rank || "").toLowerCase().includes(search)
+  );
+
+  $("total").textContent = people.length;
+  $("active").textContent = people.filter(p => p.status === "aktiv").length;
+  $("free").textContent = people.filter(p => p.status === "frei").length;
+
+  $("personnel").innerHTML = filtered.map(p => `
+    <div class="person">
+      <strong>${escapeHTML(p.service_number)}</strong> · ${escapeHTML(p.rank || "Keine Position")}<br>
+      <span class="muted">${escapeHTML(p.roblox_username || "Nicht besetzt")} · ${escapeHTML(p.status || "frei")}</span>
+      <button class="secondary" data-number="${escapeHTML(p.service_number)}">Bearbeiten</button>
+      <button class="danger" data-delete="${escapeHTML(p.service_number)}">Löschen</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-number]").forEach(button => {
+    button.addEventListener("click", () => editPerson(button.dataset.number));
+  });
+  document.querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => deletePerson(button.dataset.delete));
+  });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function editPerson(number) {
+  const p = people.find(x => x.service_number === number);
+  if (!p) return;
+  $("serviceNumber").value = p.service_number;
+  $("rank").value = p.rank || "";
+  $("roblox").value = p.roblox_username || "";
+  $("status").value = p.status || "frei";
+  $("editMessage").textContent = "Eintrag geladen. Du kannst ihn jetzt bearbeiten.";
+}
+
+async function savePerson() {
+  const number = $("serviceNumber").value.trim();
+  if (!number) {
+    $("editMessage").textContent = "Bitte eine Dienstnummer eingeben.";
+    return;
+  }
+
+  const { error } = await db.from("pd_personnel").upsert({
+    service_number: number,
+    rank: $("rank").value.trim(),
+    roblox_username: $("roblox").value.trim() || null,
+    status: $("status").value
+  }, { onConflict: "service_number" });
+
+  if (error) {
+    $("editMessage").textContent = "Fehler: " + error.message;
+    return;
+  }
+
+  $("editMessage").textContent = "Gespeichert!";
+  await loadPeople();
+}
+
+async function deletePerson(number) {
+  if (!confirm("Dienstnummer " + number + " wirklich löschen?")) return;
+  const { error } = await db.from("pd_personnel")
+    .delete().eq("service_number", number);
+
+  if (error) {
+    $("editMessage").textContent = "Fehler: " + error.message;
+    return;
+  }
+  $("editMessage").textContent = "Eintrag gelöscht.";
+  await loadPeople();
+}
+
+db.auth.getSession().then(async ({ data }) => {
+  if (data.session) {
+    currentUser = data.session.user;
+    await showDashboard();
+  }
+});
+</script>
 </body>
 </html>
+
+ 
