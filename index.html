@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polizei Trope Hamburg | Verwaltung</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1421;
+ color:#f1f5f9;
+}
+header{
+ background:#14263b;
+ padding:22px;
+ border-bottom:2px solid #c5a45b;
+}
+.brand{font-size:21px;font-weight:bold}
+.sub{color:#aab8c8;font-size:12px;margin-top:6px}
+main{max-width:950px;margin:35px auto;padding:18px}
+h1{font-size:27px}
+.muted{color:#9eafc2;line-height:1.6}
+.panel{
+ background:#17283d;
+ border:1px solid #30445c;
+ border-radius:13px;
+ padding:20px;
+ margin-top:20px;
+}
+input{
+ width:100%;
+ padding:14px;
+ margin:8px 0 15px;
+ border-radius:8px;
+ border:1px solid #42556b;
+ background:#0d1928;
+ color:white;
+ font-size:16px;
+}
+button{
+ background:#c5a45b;
+ color:#101927;
+ border:0;
+ border-radius:8px;
+ padding:13px 20px;
+ font-weight:bold;
+ font-size:15px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin-top:20px;
+}
+.stat{
+ background:#20354d;
+ border-radius:10px;
+ padding:18px;
+}
+.number{font-size:27px;font-weight:bold}
+.small{font-size:12px;color:#aab8c8;margin-top:5px}
+footer{
+ text-align:center;
+ color:#71849a;
+ font-size:12px;
+ padding:30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">🛡️ POLIZEI TROPE HAMBURG</div>
+ <div class="sub">GERMAN RP 2 · ZENTRALE PERSONALVERWALTUNG</div>
+</header>
+
+<main>
+ <h1>Willkommen bei der PD-Verwaltung</h1>
+ <p class="muted">
+  Das zentrale Verwaltungssystem der Polizei Trope Hamburg.
+  Personal, Dienstnummern und interne Verwaltungsdaten
+  an einem Ort.
+ </p>
+
+ <div class="panel">
+  <h2>🔐 Mitarbeiter-Anmeldung</h2>
+  <p class="muted">
+   Der persönliche Zugang für die autorisierte Polizeiführung
+   und interne Mitarbeiter.
+  </p>
+  <label>Benutzername</label>
+  <input type="text" placeholder="Dein Benutzername" disabled>
+  <label>Passwort</label>
+  <input type="password" placeholder="Dein Passwort" disabled>
+  <button disabled>Anmeldung wird eingerichtet</button>
+  <p class="small">
+   Die sichere Anmeldung wird im nächsten Entwicklungsschritt
+   mit Supabase verbunden.
+  </p>
+ </div>
+
+ <div class="panel">
+  <h2>Verwaltungssystem</h2>
+  <div class="stats">
+   <div class="stat">
+    <div class="number">80</div>
+    <div class="small">Polizeidienstnummern geplant</div>
+   </div>
+   <div class="stat">
+    <div class="number">5</div>
+    <div class="small">Autorisierte Benutzer geplant</div>
+   </div>
+   <div class="stat">
+    <div class="number">PD</div>
+    <div class="small">Personalverwaltung</div>
+   </div>
+   <div class="stat">
+    <div class="number">24/7</div>
+    <div class="small">Online erreichbar</div>
+   </div>
+  </div>
+ </div>
+</main>
+
+<footer>
+ Polizei Trope Hamburg · German RP 2<br>
+ Internes Verwaltungssystem
+</footer>
+
+</body>
+</html>
