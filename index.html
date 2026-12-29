@@ -2,456 +2,174 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Polizei Trope Hamburg | PD-Zentrale</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0b1424;
-      color: #f4f6fa;
-    }
-    header {
-      padding: 25px 15px;
-      text-align: center;
-      background: #111f34;
-      border-bottom: 2px solid #c9a44c;
-    }
-    header h1 { margin: 0; font-size: 23px; }
-    header p { color: #c9a44c; font-size: 12px; letter-spacing: 2px; }
-    main { max-width: 900px; margin: auto; padding: 18px; }
-    .card {
-      background: #14243b;
-      border: 1px solid #293d59;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    h2 { color: #e4c36e; margin-top: 0; }
-    input, button, select {
-      width: 100%;
-      padding: 13px;
-      margin: 7px 0;
-      border-radius: 7px;
-      border: 1px solid #40536d;
-      font-size: 15px;
-    }
-    input, select { background: #0b1729; color: white; }
-    button {
-      background: #c9a44c;
-      color: #111827;
-      border: 0;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary { background: #344963; color: white; }
-    button.danger { background: #9c3434; color: white; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 10px;
-    }
-    .stat {
-      background: #0b1729;
-      padding: 15px;
-      border-radius: 8px;
-      text-align: center;
-    }
-    .stat strong {
-      display: block;
-      font-size: 25px;
-      color: #e4c36e;
-    }
-    .hidden { display: none !important; }
-    .muted { color: #aab8ca; font-size: 13px; }
-    .person {
-      padding: 13px 0;
-      border-bottom: 1px solid #344963;
-    }
-    .person strong { color: #e4c36e; }
-    #message, #resetMessage, #editMessage {
-      color: #e4c36e;
-      overflow-wrap: anywhere;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polizei Trope Hamburg – PD-Zentrale</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1424;color:#f4f6fa;font-family:Arial,sans-serif}
+header{background:#111f34;text-align:center;padding:25px;border-bottom:2px solid #c9a44c}
+header h1{margin:0;font-size:23px}
+header p{color:#c9a44c;font-size:12px;letter-spacing:2px}
+main{max-width:950px;margin:auto;padding:16px}
+.card{background:#14243b;border:1px solid #293d59;border-radius:12px;padding:18px;margin-bottom:16px}
+h2{color:#e4c36e;margin-top:0}
+input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;border:1px solid #40536d;font-size:15px}
+input,select{background:#0b1729;color:white}
+button{background:#c9a44c;color:#111827;font-weight:bold;border:0;cursor:pointer}
+button.secondary{background:#344963;color:white}
+button.danger{background:#963b3b;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#0b1729;text-align:center;padding:15px;border-radius:8px}
+.stat strong{display:block;color:#e4c36e;font-size:24px}
+.person{padding:13px 0;border-bottom:1px solid #344963}
+.person strong{color:#e4c36e}
+.small{color:#aab8ca;font-size:13px}
+.warning{background:#493b1e;padding:12px;border-radius:8px;color:#ffe3a0;font-size:13px}
+@media(max-width:500px){.stats{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-
 <header>
-  <h1>🛡️ POLIZEI TROPE HAMBURG</h1>
-  <p>GERMAN RP 2 · PERSONALVERWALTUNG</p>
+<h1>🛡️ POLIZEI TROPE HAMBURG</h1>
+<p>GERMAN RP 2 · PERSONALVERWALTUNG</p>
 </header>
-
 <main>
+<div class="card">
+<h2>Willkommen in der PD-Zentrale</h2>
+<p class="small">Interne Testversion · Kevv</p>
+<div class="warning">
+Testbetrieb: Diese Demo verwendet keine echten Kontodaten und ist nicht mit der Supabase-Datenbank verbunden. Änderungen bleiben auf diesem Gerät.
+</div>
+</div>
 
-  <!-- ANMELDUNG -->
-  <section class="card" id="login">
-    <h2>PD-Anmeldung</h2>
-    <p class="muted">Melde dich mit deinem persönlichen Zugang an.</p>
-    <input id="email" type="email" placeholder="E-Mail-Adresse">
-    <input id="password" type="password" placeholder="Passwort">
-    <button id="loginButton">Anmelden</button>
-    <button class="secondary" id="forgotButton">Passwort vergessen?</button>
-    <p id="message"></p>
-  </section>
+<div class="card">
+<h2>Übersicht</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong>Dienstnummern</div>
+<div class="stat"><strong id="active">0</strong>Besetzt</div>
+<div class="stat"><strong id="free">0</strong>Frei</div>
+</div>
+</div>
 
-  <!-- PASSWORT-RESET ANFORDERN -->
-  <section class="card hidden" id="forgot">
-    <h2>Passwort vergessen?</h2>
-    <p class="muted">
-      Gib deine registrierte E-Mail-Adresse ein.
-      Wir senden dir einen Link zum Zurücksetzen.
-    </p>
-    <input id="forgotEmail" type="email" placeholder="Deine E-Mail-Adresse">
-    <button id="sendRecoveryButton">Reset-E-Mail senden</button>
-    <button class="secondary" id="backButton">Zurück zur Anmeldung</button>
-    <p id="forgotMessage"></p>
-  </section>
+<div class="card">
+<h2>Dienstnummern suchen</h2>
+<input id="search" placeholder="Nummer, Position oder Name suchen">
+<div id="list"></div>
+</div>
 
-  <!-- NEUES PASSWORT -->
-  <section class="card hidden" id="resetPassword">
-    <h2>Neues Passwort festlegen</h2>
-    <p class="muted">Lege jetzt dein neues Passwort fest.</p>
-    <input id="newPassword" type="password" placeholder="Neues Passwort">
-    <input id="confirmPassword" type="password" placeholder="Passwort wiederholen">
-    <button id="resetButton">Neues Passwort speichern</button>
-    <p id="resetMessage"></p>
-  </section>
-
-  <!-- DASHBOARD -->
-  <section id="dashboard" class="hidden">
-
-    <div class="card">
-      <h2>PD-Zentrale</h2>
-      <p id="welcome" class="muted"></p>
-      <button class="secondary" id="logoutButton">Abmelden</button>
-    </div>
-
-    <div class="card">
-      <h2>Übersicht</h2>
-      <div class="stats">
-        <div class="stat"><strong id="total">0</strong>Dienstnummern</div>
-        <div class="stat"><strong id="active">0</strong>Besetzt</div>
-        <div class="stat"><strong id="free">0</strong>Frei</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Dienstnummern</h2>
-      <input id="search" placeholder="Nummer oder Roblox-Name suchen">
-      <div id="personnel"></div>
-    </div>
-
-    <div class="card">
-      <h2>Dienstnummer bearbeiten</h2>
-      <input id="serviceNumber" placeholder="Dienstnummer, z. B. 11-01">
-      <input id="rank" placeholder="Dienstgrad / Position">
-      <input id="roblox" placeholder="Roblox-Benutzername">
-      <select id="status">
-        <option value="frei">Frei</option>
-        <option value="aktiv">Aktiv</option>
-      </select>
-      <button id="saveButton">Speichern</button>
-      <p id="editMessage"></p>
-    </div>
-
-  </section>
+<div class="card">
+<h2>Dienstnummer bearbeiten</h2>
+<input id="number" placeholder="Dienstnummer, z. B. 11-01">
+<input id="rank" placeholder="Dienstgrad / Position">
+<input id="username" placeholder="Roblox-Benutzername">
+<select id="status">
+<option value="frei">Frei</option>
+<option value="aktiv">Aktiv</option>
+</select>
+<button onclick="save()">Speichern</button>
+<button class="secondary" onclick="clearForm()">Leeren</button>
+<p id="message" class="small"></p>
+</div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://jmqtbwvmtxofhjgrxntp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_m5vcrUYVqZA7UkcJCvCH8w_7W8HS739";
+const initial=[
+{number:"44-00",rank:"Polizeipräsident",username:"Kevv",status:"aktiv"},
+{number:"44-11",rank:"Polizei-Chef",username:"",status:"frei"},
+{number:"44-22",rank:"Polizei-Chefin",username:"",status:"frei"},
+{number:"44-33",rank:"Stellvertretender Polizei-Chef",username:"",status:"frei"},
+{number:"33-11",rank:"Verkehrspolizei-Leitung",username:"dhloki107",status:"aktiv"},
+{number:"33-22",rank:"SEK-Leitung",username:"",status:"frei"},
+{number:"33-33",rank:"Stellvertretende SEK-Leitung",username:"",status:"frei"},
+{number:"33-44",rank:"Stellvertretende Verkehrsleitung",username:"",status:"frei"},
+{number:"33-55",rank:"Stellvertretende Zivil-Leitung",username:"",status:"frei"},
+{number:"33-66",rank:"Zivil-Leitung",username:"sean2307",status:"aktiv"},
+{number:"55-11",rank:"Interne Leitung",username:"Cherry",status:"aktiv"},
+{number:"55-22",rank:"Stellvertretung",username:"",status:"frei"},
+{number:"55-33",rank:"Intern",username:"",status:"frei"},
+{number:"55-44",rank:"Intern",username:"",status:"frei"},
+{number:"22-00",rank:"Grundausbilder",username:"maxxtreme8292",status:"aktiv"},
+{number:"22-11",rank:"Ausbilder",username:"Erik_9",status:"aktiv"},
+{number:"22-22",rank:"Ausbilder",username:"Max_dareal15",status:"aktiv"}
+];
+let people=initial.map(p=>({...p}));
+let editing=null;
+const $=id=>document.getElementById(id);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let currentUser = null;
-let people = [];
-
-const $ = id => document.getElementById(id);
-
-function showOnly(section) {
-  ["login", "forgot", "resetPassword", "dashboard"].forEach(id => {
-    $(id).classList.toggle("hidden", id !== section);
-  });
+function render(){
+ const q=$("search").value.toLowerCase();
+ const filtered=people.filter(p=>
+  [p.number,p.rank,p.username].join(" ").toLowerCase().includes(q)
+ );
+ $("total").textContent=people.length;
+ $("active").textContent=people.filter(p=>p.status==="aktiv").length;
+ $("free").textContent=people.filter(p=>p.status==="frei").length;
+ $("list").innerHTML=filtered.map(p=>`
+ <div class="person">
+ <strong>${esc(p.number)}</strong> · ${esc(p.rank)}<br>
+ <span class="small">${esc(p.username||"Nicht besetzt")} · ${esc(p.status)}</span>
+ <button class="secondary" onclick="edit('${esc(p.number)}')">Bearbeiten</button>
+ <button class="danger" onclick="removePerson('${esc(p.number)}')">Löschen</button>
+ </div>`).join("")||"Keine Einträge gefunden.";
 }
-
-$("loginButton").addEventListener("click", login);
-$("forgotButton").addEventListener("click", () => {
-  $("forgotEmail").value = $("email").value;
-  $("forgotMessage").textContent = "";
-  showOnly("forgot");
-});
-
-$("backButton").addEventListener("click", () => showOnly("login"));
-$("sendRecoveryButton").addEventListener("click", sendRecovery);
-$("resetButton").addEventListener("click", updatePassword);
-$("logoutButton").addEventListener("click", logout);
-$("saveButton").addEventListener("click", savePerson);
-$("search").addEventListener("input", renderPeople);
-
-async function login() {
-  $("message").textContent = "Anmeldung wird geprüft...";
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-
-  if (error) {
-    $("message").textContent = "Fehler: " + error.message;
-    return;
-  }
-
-  currentUser = data.user;
-  await showDashboard();
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
-
-async function sendRecovery() {
-  const email = $("forgotEmail").value.trim();
-
-  if (!email) {
-    $("forgotMessage").textContent = "Bitte E-Mail-Adresse eingeben.";
-    return;
-  }
-
-  $("forgotMessage").textContent = "E-Mail wird versendet...";
-
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
-  });
-
-  if (error) {
-    $("forgotMessage").textContent = "Fehler: " + error.message;
-    return;
-  }
-
-  $("forgotMessage").textContent =
-    "Falls ein Konto mit dieser Adresse existiert, wurde eine Reset-E-Mail versendet. Bitte prüfe auch deinen Spam-Ordner.";
+function edit(n){
+ const p=people.find(x=>x.number===n);
+ if(!p)return;
+ editing=n;
+ $("number").value=p.number;
+ $("number").disabled=true;
+ $("rank").value=p.rank;
+ $("username").value=p.username;
+ $("status").value=p.status;
+ $("message").textContent="Eintrag wird bearbeitet.";
+ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
-
-async function updatePassword() {
-  const password = $("newPassword").value;
-  const confirmation = $("confirmPassword").value;
-
-  if (password.length < 8) {
-    $("resetMessage").textContent =
-      "Das Passwort muss mindestens 8 Zeichen haben.";
-    return;
-  }
-
-  if (password !== confirmation) {
-    $("resetMessage").textContent =
-      "Die Passwörter stimmen nicht überein.";
-    return;
-  }
-
-  $("resetMessage").textContent = "Passwort wird gespeichert...";
-
-  const { error } = await db.auth.updateUser({
-    password: password
-  });
-
-  if (error) {
-    $("resetMessage").textContent = "Fehler: " + error.message;
-    return;
-  }
-
-  $("newPassword").value = "";
-  $("confirmPassword").value = "";
-
-  await db.auth.signOut();
-  currentUser = null;
-  $("message").textContent =
-    "Passwort erfolgreich geändert! Du kannst dich jetzt anmelden.";
-  showOnly("login");
+function clearForm(){
+ editing=null;
+ $("number").disabled=false;
+ $("number").value="";
+ $("rank").value="";
+ $("username").value="";
+ $("status").value="frei";
+ $("message").textContent="";
 }
-
-async function logout() {
-  await db.auth.signOut();
-  currentUser = null;
-  showOnly("login");
+function save(){
+ const number=$("number").value.trim();
+ if(!number){$("message").textContent="Bitte eine Dienstnummer eingeben.";return;}
+ const p={
+ number,
+ rank:$("rank").value.trim(),
+ username:$("username").value.trim(),
+ status:$("status").value
+ };
+ if(editing){
+  const i=people.findIndex(x=>x.number===editing);
+  if(i>=0)people[i]=p;
+ }else{
+  if(people.some(x=>x.number===number)){
+   $("message").textContent="Diese Nummer existiert bereits.";
+   return;
+  }
+  people.push(p);
+ }
+ $("message").textContent="In der lokalen Demo gespeichert.";
+ clearForm();
+ render();
 }
-
-async function showDashboard() {
-  if (!currentUser) return;
-
-  const { data: access, error } = await db
-    .from("pd_access")
-    .select("display_name, access_level, enabled")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  if (error || !access || !access.enabled) {
-    $("message").textContent = "Kein freigeschalteter PD-Zugang.";
-    await db.auth.signOut();
-    currentUser = null;
-    showOnly("login");
-    return;
-  }
-
-  $("welcome").textContent =
-    access.display_name + " · " + access.access_level;
-
-  showOnly("dashboard");
-  await loadPeople();
+function removePerson(n){
+ if(!confirm("Eintrag "+n+" wirklich löschen?"))return;
+ people=people.filter(p=>p.number!==n);
+ render();
+ $("message").textContent="Eintrag aus der Demo entfernt.";
 }
-
-async function loadPeople() {
-  const { data, error } = await db
-    .from("pd_personnel")
-    .select("*")
-    .order("service_number");
-
-  if (error) {
-    $("editMessage").textContent =
-      "Fehler beim Laden: " + error.message;
-    return;
-  }
-
-  people = data || [];
-  renderPeople();
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function renderPeople() {
-  const search = $("search").value.toLowerCase();
-
-  const filtered = people.filter(p =>
-    String(p.service_number).toLowerCase().includes(search) ||
-    String(p.roblox_username || "").toLowerCase().includes(search) ||
-    String(p.rank || "").toLowerCase().includes(search)
-  );
-
-  $("total").textContent = people.length;
-  $("active").textContent =
-    people.filter(p => p.status === "aktiv").length;
-  $("free").textContent =
-    people.filter(p => p.status === "frei").length;
-
-  $("personnel").innerHTML = filtered.map(p => `
-    <div class="person">
-      <strong>${escapeHTML(p.service_number)}</strong>
-      · ${escapeHTML(p.rank || "Keine Position")}<br>
-      <span class="muted">
-        ${escapeHTML(p.roblox_username || "Nicht besetzt")}
-        · ${escapeHTML(p.status || "frei")}
-      </span>
-      <button class="secondary"
-        data-number="${escapeHTML(p.service_number)}">
-        Bearbeiten
-      </button>
-      <button class="danger"
-        data-delete="${escapeHTML(p.service_number)}">
-        Löschen
-      </button>
-    </div>
-  `).join("");
-
-  document.querySelectorAll("[data-number]").forEach(button => {
-    button.addEventListener("click", () =>
-      editPerson(button.dataset.number)
-    );
-  });
-
-  document.querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", () =>
-      deletePerson(button.dataset.delete)
-    );
-  });
-}
-
-function editPerson(number) {
-  const p = people.find(x => x.service_number === number);
-  if (!p) return;
-
-  $("serviceNumber").value = p.service_number;
-  $("rank").value = p.rank || "";
-  $("roblox").value = p.roblox_username || "";
-  $("status").value = p.status || "frei";
-  $("editMessage").textContent = "Eintrag geladen.";
-}
-
-async function savePerson() {
-  const number = $("serviceNumber").value.trim();
-
-  if (!number) {
-    $("editMessage").textContent =
-      "Bitte eine Dienstnummer eingeben.";
-    return;
-  }
-
-  const { error } = await db.from("pd_personnel").upsert({
-    service_number: number,
-    rank: $("rank").value.trim(),
-    roblox_username: $("roblox").value.trim() || null,
-    status: $("status").value
-  }, { onConflict: "service_number" });
-
-  if (error) {
-    $("editMessage").textContent = "Fehler: " + error.message;
-    return;
-  }
-
-  $("editMessage").textContent = "Gespeichert!";
-  await loadPeople();
-}
-
-async function deletePerson(number) {
-  if (!confirm("Dienstnummer " + number + " wirklich löschen?")) {
-    return;
-  }
-
-  const { error } = await db.from("pd_personnel")
-    .delete()
-    .eq("service_number", number);
-
-  if (error) {
-    $("editMessage").textContent = "Fehler: " + error.message;
-    return;
-  }
-
-  $("editMessage").textContent = "Eintrag gelöscht.";
-  await loadPeople();
-}
-
-// Passwort-Reset-Link erkennen
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    currentUser = session?.user || null;
-    $("resetMessage").textContent = "";
-    showOnly("resetPassword");
-  }
-
-  if (event === "SIGNED_IN" && session && event !== "PASSWORD_RECOVERY") {
-    currentUser = session.user;
-  }
-});
-
-// Vorhandene Sitzung prüfen
-db.auth.getSession().then(({ data, error }) => {
-  if (error) return;
-
-  if (data.session) {
-    currentUser = data.session.user;
-    showDashboard();
-  }
-});
+$("search").addEventListener("input",render);
+render();
 </script>
-
 </body>
 </html>
