@@ -1,175 +1,66 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polizei Trope Hamburg – PD-Zentrale</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POLICE DEPARTMENT | GERMAN RP 2 | PERSONNEL MANAGEMENT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1424;color:#f4f6fa;font-family:Arial,sans-serif}
-header{background:#111f34;text-align:center;padding:25px;border-bottom:2px solid #c9a44c}
-header h1{margin:0;font-size:23px}
-header p{color:#c9a44c;font-size:12px;letter-spacing:2px}
-main{max-width:950px;margin:auto;padding:16px}
-.card{background:#14243b;border:1px solid #293d59;border-radius:12px;padding:18px;margin-bottom:16px}
-h2{color:#e4c36e;margin-top:0}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:7px;border:1px solid #40536d;font-size:15px}
-input,select{background:#0b1729;color:white}
-button{background:#c9a44c;color:#111827;font-weight:bold;border:0;cursor:pointer}
-button.secondary{background:#344963;color:white}
-button.danger{background:#963b3b;color:white}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#0b1729;text-align:center;padding:15px;border-radius:8px}
-.stat strong{display:block;color:#e4c36e;font-size:24px}
-.person{padding:13px 0;border-bottom:1px solid #344963}
-.person strong{color:#e4c36e}
-.small{color:#aab8ca;font-size:13px}
-.warning{background:#493b1e;padding:12px;border-radius:8px;color:#ffe3a0;font-size:13px}
-@media(max-width:500px){.stats{grid-template-columns:1fr}}
-</style>
-</head>
+:root{--bg:#081321;--panel:#101f33;--line:#29415d;--gold:#d8b45b;--muted:#9aabc0;--white:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142945,#081321 58%);color:var(--white);font:15px Arial,sans-serif;min-height:100vh}
+header{padding:24px 16px;text-align:center;border-bottom:1px solid var(--gold);background:#0b192a}header h1{font-size:clamp(17px,3vw,25px);letter-spacing:1px;margin:0}header p{margin:9px 0 0;color:var(--gold);letter-spacing:2px;font-size:12px}
+main{width:min(1100px,100%);margin:auto;padding:20px 14px 50px}.panel{background:linear-gradient(145deg,var(--panel),#0d1a2b);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+h2{font-size:18px;color:var(--gold);margin:0 0 15px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+input,select,button{font:inherit;border-radius:8px;padding:12px;border:1px solid var(--line);width:100%;margin:5px 0}input,select{background:#091727;color:var(--white)}button{background:var(--gold);color:#101827;font-weight:700;border:0;cursor:pointer}button.secondary{background:#263c56;color:white}button.danger{background:#a94747;color:white}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.stats,.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat,.category{background:#0a1829;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}.stat b{display:block;color:var(--gold);font-size:25px;margin-bottom:4px}.category{cursor:pointer;text-align:left;min-height:92px}.category strong{display:block;color:var(--gold);font-size:16px;margin-bottom:8px}.category span{font-size:12px;color:var(--muted)}.category.selected{border-color:var(--gold);background:#172a43}
+.person{padding:13px 0;border-bottom:1px solid var(--line)}.person strong{color:var(--gold)}.person .row{margin-top:7px}.person button{padding:8px;margin:0;font-size:13px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#1e644e;color:#b9f1d8}.pill.free{background:#4b3b22;color:#f2d89b}
+#notice{margin:10px 0;color:var(--gold);white-space:pre-wrap}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.topline button{width:auto;padding:9px 13px}
+@media(max-width:650px){.stats,.categories{grid-template-columns:repeat(2,1fr)}.row{flex-wrap:wrap}.row>*{min-width:100%}.panel{padding:14px}}
+</style></head>
 <body>
-<header>
-<h1>🛡️ POLIZEI TROPE HAMBURG</h1>
-<p>GERMAN RP 2 · PERSONALVERWALTUNG</p>
-</header>
+<header><h1>POLICE DEPARTMENT | GERMAN RP 2 | PERSONNEL MANAGEMENT</h1><p>INTERNE PERSONALVERWALTUNG</p></header>
 <main>
-<div class="card">
-<h2>Willkommen in der PD-Zentrale</h2>
-<p class="small">Interne Testversion · Kevv</p>
-<div class="warning">
-Testbetrieb: Diese Demo verwendet keine echten Kontodaten und ist nicht mit der Supabase-Datenbank verbunden. Änderungen bleiben auf diesem Gerät.
-</div>
-</div>
-
-<div class="card">
-<h2>Übersicht</h2>
-<div class="stats">
-<div class="stat"><strong id="total">0</strong>Dienstnummern</div>
-<div class="stat"><strong id="active">0</strong>Besetzt</div>
-<div class="stat"><strong id="free">0</strong>Frei</div>
-</div>
-</div>
-
-<div class="card">
-<h2>Dienstnummern suchen</h2>
-<input id="search" placeholder="Nummer, Position oder Name suchen">
-<div id="list"></div>
-</div>
-
-<div class="card">
-<h2>Dienstnummer bearbeiten</h2>
-<input id="number" placeholder="Dienstnummer, z. B. 11-01">
-<input id="rank" placeholder="Dienstgrad / Position">
-<input id="username" placeholder="Roblox-Benutzername">
-<select id="status">
-<option value="frei">Frei</option>
-<option value="aktiv">Aktiv</option>
-</select>
-<button onclick="save()">Speichern</button>
-<button class="secondary" onclick="clearForm()">Leeren</button>
-<p id="message" class="small"></p>
-</div>
-</main>
-
+<section id="login" class="panel"><h2>Anmeldung</h2><p class="muted">Melde dich mit dem Supabase-Konto an, das für dich eingerichtet wurde.</p>
+<form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="E-Mail-Adresse" required><input id="password" type="password" autocomplete="current-password" placeholder="Passwort" required><button>Anmelden</button></form><div id="loginMsg" class="muted"></div></section>
+<section id="app" class="hidden">
+<div class="panel topline"><div><strong id="welcome">PD-Zentrale</strong><div class="muted" id="role"></div></div><button class="secondary" id="logout">Abmelden</button></div>
+<div class="panel"><h2>Personalübersicht</h2><div class="stats"><div class="stat"><b id="total">0</b>Einträge</div><div class="stat"><b id="active">0</b>Besetzt</div><div class="stat"><b id="free">0</b>Frei</div></div></div>
+<div class="panel"><h2>Bereiche</h2><div class="categories">
+<button class="category selected" data-cat="all"><strong>Gesamtübersicht</strong><span>Alle Dienstnummern</span></button>
+<button class="category" data-cat="chef"><strong>Chef</strong><span>44-xx</span></button>
+<button class="category" data-cat="leitung"><strong>Leitung</strong><span>33-xx</span></button>
+<button class="category" data-cat="internal"><strong>Interne Verwaltung</strong><span>55-xx</span></button>
+<button class="category" data-cat="ausbilder"><strong>Ausbilder</strong><span>22-xx</span></button>
+<button class="category" data-cat="polizeidienst"><strong>Polizeidienst</strong><span>11-xx</span></button></div></div>
+<div class="panel"><h2>Personal suchen</h2><input id="search" placeholder="Dienstnummer, Funktion oder Roblox-Name suchen"><div id="list" class="muted">Daten werden geladen …</div></div>
+<div class="panel"><h2 id="formTitle">Dienstposten hinzufügen</h2><form id="personForm">
+<div class="row"><input id="number" placeholder="Dienstnummer, z. B. 11-01" required><select id="category"><option value="chef">Chef</option><option value="leitung">Leitung</option><option value="internal">Interne Verwaltung</option><option value="ausbilder">Ausbilder</option><option value="polizeidienst">Polizeidienst</option></select></div>
+<input id="rank" placeholder="Dienstgrad / Funktion"><input id="roblox" placeholder="Roblox-Benutzername"><select id="status"><option value="frei">Frei</option><option value="aktiv">Aktiv / besetzt</option></select>
+<div class="row"><button id="save">Speichern</button><button type="button" class="secondary" id="cancel">Zurücksetzen</button></div></form><div id="notice"></div></div>
+</section></main>
 <script>
-const initial=[
-{number:"44-00",rank:"Polizeipräsident",username:"Kevv",status:"aktiv"},
-{number:"44-11",rank:"Polizei-Chef",username:"",status:"frei"},
-{number:"44-22",rank:"Polizei-Chefin",username:"",status:"frei"},
-{number:"44-33",rank:"Stellvertretender Polizei-Chef",username:"",status:"frei"},
-{number:"33-11",rank:"Verkehrspolizei-Leitung",username:"dhloki107",status:"aktiv"},
-{number:"33-22",rank:"SEK-Leitung",username:"",status:"frei"},
-{number:"33-33",rank:"Stellvertretende SEK-Leitung",username:"",status:"frei"},
-{number:"33-44",rank:"Stellvertretende Verkehrsleitung",username:"",status:"frei"},
-{number:"33-55",rank:"Stellvertretende Zivil-Leitung",username:"",status:"frei"},
-{number:"33-66",rank:"Zivil-Leitung",username:"sean2307",status:"aktiv"},
-{number:"55-11",rank:"Interne Leitung",username:"Cherry",status:"aktiv"},
-{number:"55-22",rank:"Stellvertretung",username:"",status:"frei"},
-{number:"55-33",rank:"Intern",username:"",status:"frei"},
-{number:"55-44",rank:"Intern",username:"",status:"frei"},
-{number:"22-00",rank:"Grundausbilder",username:"maxxtreme8292",status:"aktiv"},
-{number:"22-11",rank:"Ausbilder",username:"Erik_9",status:"aktiv"},
-{number:"22-22",rank:"Ausbilder",username:"Max_dareal15",status:"aktiv"}
-];
-let people=initial.map(p=>({...p}));
-let editing=null;
-const $=id=>document.getElementById(id);
-
-function render(){
- const q=$("search").value.toLowerCase();
- const filtered=people.filter(p=>
-  [p.number,p.rank,p.username].join(" ").toLowerCase().includes(q)
- );
- $("total").textContent=people.length;
- $("active").textContent=people.filter(p=>p.status==="aktiv").length;
- $("free").textContent=people.filter(p=>p.status==="frei").length;
- $("list").innerHTML=filtered.map(p=>`
- <div class="person">
- <strong>${esc(p.number)}</strong> · ${esc(p.rank)}<br>
- <span class="small">${esc(p.username||"Nicht besetzt")} · ${esc(p.status)}</span>
- <button class="secondary" onclick="edit('${esc(p.number)}')">Bearbeiten</button>
- <button class="danger" onclick="removePerson('${esc(p.number)}')">Löschen</button>
- </div>`).join("")||"Keine Einträge gefunden.";
-}
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-function edit(n){
- const p=people.find(x=>x.number===n);
- if(!p)return;
- editing=n;
- $("number").value=p.number;
- $("number").disabled=true;
- $("rank").value=p.rank;
- $("username").value=p.username;
- $("status").value=p.status;
- $("message").textContent="Eintrag wird bearbeitet.";
- window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-}
-function clearForm(){
- editing=null;
- $("number").disabled=false;
- $("number").value="";
- $("rank").value="";
- $("username").value="";
- $("status").value="frei";
- $("message").textContent="";
-}
-function save(){
- const number=$("number").value.trim();
- if(!number){$("message").textContent="Bitte eine Dienstnummer eingeben.";return;}
- const p={
- number,
- rank:$("rank").value.trim(),
- username:$("username").value.trim(),
- status:$("status").value
- };
- if(editing){
-  const i=people.findIndex(x=>x.number===editing);
-  if(i>=0)people[i]=p;
- }else{
-  if(people.some(x=>x.number===number)){
-   $("message").textContent="Diese Nummer existiert bereits.";
-   return;
-  }
-  people.push(p);
- }
- $("message").textContent="In der lokalen Demo gespeichert.";
- clearForm();
- render();
-}
-function removePerson(n){
- if(!confirm("Eintrag "+n+" wirklich löschen?"))return;
- people=people.filter(p=>p.number!==n);
- render();
- $("message").textContent="Eintrag aus der Demo entfernt.";
-}
-$("search").addEventListener("input",render);
-render();
-</script>
-</body>
-</html>
+const SUPABASE_URL="https://jmqtbwvmtxofhjgrxntp.supabase.co";
+const SUPABASE_KEY="sb_publishable_m5vcrUYVqZA7UkcJCvCH8w_7W8HS739";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let session=null,access=null,people=[],selected="all",editing=null;
+const el=id=>document.getElementById(id),labels={chef:"Chef",leitung:"Leitung",internal:"Interne Verwaltung",ausbilder:"Ausbilder",polizeidienst:"Polizeidienst"};
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(s){el("notice").textContent=s;}
+async function boot(){const {data:{session:s}}=await db.auth.getSession();if(s)await enter(s);}
+async function enter(s){session=s;const {data:a,error}=await db.from("pd_access").select("display_name,access_level,enabled").eq("user_id",s.user.id).maybeSingle();
+if(error||!a||!a.enabled){await db.auth.signOut();el("loginMsg").textContent="Kein aktiver PD-Zugang gefunden. Bitte Kevv kontaktieren.";return;}
+access=a;el("login").classList.add("hidden");el("app").classList.remove("hidden");el("welcome").textContent=a.display_name||s.user.email;el("role").textContent=(labels[a.access_level]||a.access_level)+" · angemeldet";await load();}
+async function load(){el("list").textContent="Daten werden geladen …";const {data,error}=await db.from("pd_personnel").select("id,category,service_number,rank_title,roblox_username,status,sort_order").order("category").order("sort_order");if(error){el("list").textContent="Laden fehlgeschlagen: "+error.message;return;}people=data||[];render();}
+function render(){const q=el("search").value.trim().toLowerCase(),arr=people.filter(p=>(selected==="all"||p.category===selected)&&[p.service_number,p.rank_title,p.roblox_username].join(" ").toLowerCase().includes(q));
+el("total").textContent=people.length;el("active").textContent=people.filter(p=>p.status==="aktiv").length;el("free").textContent=people.filter(p=>p.status==="frei").length;
+el("list").innerHTML=arr.length?arr.map(p=>'<div class="person"><strong>'+safe(p.service_number)+'</strong> · '+safe(p.rank_title||"Ohne Funktionsbezeichnung")+'<br><span class="muted">'+safe(p.roblox_username||"Nicht besetzt")+' · '+safe(labels[p.category]||p.category)+' · </span><span class="pill '+(p.status==="frei"?"free":"")+'">'+(p.status==="frei"?"Frei":"Aktiv")+'</span><div class="row"><button class="secondary" data-edit="'+safe(p.id)+'">Bearbeiten</button><button class="danger" data-delete="'+safe(p.id)+'">Löschen</button></div></div>').join(""):"Keine passenden Einträge.";
+document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>remove(b.dataset.delete));}
+function reset(){editing=null;el("personForm").reset();el("number").disabled=false;el("formTitle").textContent="Dienstposten hinzufügen";el("save").textContent="Speichern";msg("");}
+function edit(id){const p=people.find(x=>String(x.id)===String(id));if(!p)return;editing=id;el("number").value=p.service_number;el("number").disabled=true;el("category").value=p.category;el("rank").value=p.rank_title||"";el("roblox").value=p.roblox_username||"";el("status").value=p.status;el("formTitle").textContent="Dienstposten bearbeiten";el("save").textContent="Änderungen speichern";window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
+async function savePerson(e){e.preventDefault();const row={category:el("category").value,service_number:el("number").value.trim(),rank_title:el("rank").value.trim(),roblox_username:el("roblox").value.trim(),status:el("status").value,sort_order:Number((el("number").value.split("-")[1]||0))};
+const result=editing?await db.from("pd_personnel").update(row).eq("id",editing):await db.from("pd_personnel").insert(row);if(result.error){msg("Speichern fehlgeschlagen: "+result.error.message);return;}reset();msg("Gespeichert.");await load();}
+async function remove(id){const p=people.find(x=>String(x.id)===String(id));if(!p||!confirm("Dienstnummer "+p.service_number+" wirklich löschen?"))return;const {error}=await db.from("pd_personnel").delete().eq("id",id);if(error){msg("Löschen fehlgeschlagen: "+error.message);return;}msg("Eintrag gelöscht.");await load();}
+el("loginForm").onsubmit=async e=>{e.preventDefault();el("loginMsg").textContent="Anmeldung läuft …";const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMsg").textContent="Anmeldung fehlgeschlagen: "+error.message;return;}await enter(data.session);};
+el("logout").onclick=async()=>{await db.auth.signOut();location.reload();};el("personForm").onsubmit=savePerson;el("cancel").onclick=reset;el("search").oninput=render;
+document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{selected=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("selected",x===b));render();});
+db.auth.onAuthStateChange((_event,s)=>{if(!s&&session)location.reload();});boot();
+</script></body></html>
