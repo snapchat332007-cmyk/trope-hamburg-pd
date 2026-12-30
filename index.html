@@ -19,7 +19,7 @@ input,select,button{font:inherit;border-radius:8px;padding:12px;border:1px solid
 <body>
 <header><h1>POLICE DEPARTMENT | GERMAN RP 2 | PERSONNEL MANAGEMENT</h1><p>INTERNE PERSONALVERWALTUNG</p></header>
 <main>
-<section id="login" class="panel"><h2>Anmeldung</h2><p class="muted">Melde dich mit dem Supabase-Konto an, das für dich eingerichtet wurde.</p>
+<section id="resetPanel" class="panel hidden"><h2>Neues Passwort festlegen</h2><p class="muted">Du bist über den Wiederherstellungslink hier. Lege jetzt ein neues Passwort fest.</p><form id="resetForm"><input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Neues Passwort (mindestens 8 Zeichen)" required><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Neues Passwort wiederholen" required><button>Passwort speichern</button></form><div id="resetMsg" class="muted"></div></section>\n<section id="login" class="panel"><h2>Anmeldung</h2><p class="muted">Melde dich mit dem Supabase-Konto an, das für dich eingerichtet wurde.</p>
 <form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="E-Mail-Adresse" required><input id="password" type="password" autocomplete="current-password" placeholder="Passwort" required><button>Anmelden</button></form><div id="loginMsg" class="muted"></div></section>
 <section id="app" class="hidden">
 <div class="panel topline"><div><strong id="welcome">PD-Zentrale</strong><div class="muted" id="role"></div></div><button class="secondary" id="logout">Abmelden</button></div>
@@ -45,7 +45,7 @@ let session=null,access=null,people=[],selected="all",editing=null;
 const el=id=>document.getElementById(id),labels={chef:"Chef",leitung:"Leitung",internal:"Interne Verwaltung",ausbilder:"Ausbilder",polizeidienst:"Polizeidienst"};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(s){el("notice").textContent=s;}
-async function boot(){const {data:{session:s}}=await db.auth.getSession();if(s)await enter(s);}
+async function boot(){const {data:{session:s}}=await db.auth.getSession();if(s && !location.hash.includes("type=recovery"))await enter(s);}
 async function enter(s){session=s;const {data:a,error}=await db.from("pd_access").select("display_name,access_level,enabled").eq("user_id",s.user.id).maybeSingle();
 if(error||!a||!a.enabled){await db.auth.signOut();el("loginMsg").textContent="Kein aktiver PD-Zugang gefunden. Bitte Kevv kontaktieren.";return;}
 access=a;el("login").classList.add("hidden");el("app").classList.remove("hidden");el("welcome").textContent=a.display_name||s.user.email;el("role").textContent=(labels[a.access_level]||a.access_level)+" · angemeldet";await load();}
@@ -62,5 +62,23 @@ async function remove(id){const p=people.find(x=>String(x.id)===String(id));if(!
 el("loginForm").onsubmit=async e=>{e.preventDefault();el("loginMsg").textContent="Anmeldung läuft …";const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMsg").textContent="Anmeldung fehlgeschlagen: "+error.message;return;}await enter(data.session);};
 el("logout").onclick=async()=>{await db.auth.signOut();location.reload();};el("personForm").onsubmit=savePerson;el("cancel").onclick=reset;el("search").oninput=render;
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{selected=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("selected",x===b));render();});
-db.auth.onAuthStateChange((_event,s)=>{if(!s&&session)location.reload();});boot();
+db.auth.onAuthStateChange((event,s)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  session=s;el("login").classList.add("hidden");el("app").classList.add("hidden");el("resetPanel").classList.remove("hidden");
+ } else if(!s&&session){location.reload();}
+});
+el("resetForm").onsubmit=async e=>{
+ e.preventDefault();
+ const pw=el("newPassword").value, confirmPw=el("confirmPassword").value;
+ if(pw.length<8){el("resetMsg").textContent="Das Passwort muss mindestens 8 Zeichen haben.";return;}
+ if(pw!==confirmPw){el("resetMsg").textContent="Die Passwörter stimmen nicht überein.";return;}
+ el("resetMsg").textContent="Passwort wird gespeichert …";
+ const {error}=await db.auth.updateUser({password:pw});
+ if(error){el("resetMsg").textContent="Fehler: "+error.message;return;}
+ el("resetMsg").textContent="Passwort erfolgreich geändert. Du kannst dich jetzt anmelden.";
+ await db.auth.signOut();
+ el("resetPanel").classList.add("hidden");el("login").classList.remove("hidden");
+ el("loginMsg").textContent="Neues Passwort gespeichert. Bitte melde dich an.";
+};
+boot();
 </script></body></html>
